@@ -1,0 +1,110 @@
+name: yelp-week5-sharding
+
+x-mongod: &mongod
+  image: mongo:8.0.16
+  mem_limit: 768m
+  tmpfs:
+    - /data/configdb
+  healthcheck:
+    test: ["CMD", "mongosh", "--host", "127.0.0.1", "--port", "27017", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)"]
+    interval: 3s
+    timeout: 5s
+    retries: 45
+
+services:
+  config1:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", cfg, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--configsvr", "--dbpath", "/data/db"]
+    volumes:
+      - config1:/data/db
+    environment:
+      WEEK5_RS_NAME: cfg
+      WEEK5_RS_MEMBERS: config1
+      WEEK5_RS_CONFIG: "yes"
+    configs:
+      - source: rs_init
+        target: /week5/init_replica_set.js
+  shard1-node1:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", shard1, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--shardsvr"]
+    volumes:
+      - shard1-node1:/data/db
+    environment:
+      WEEK5_RS_NAME: shard1
+      WEEK5_RS_MEMBERS: shard1-node1,shard1-node2,shard1-node3
+      WEEK5_RS_CONFIG: "no"
+    configs:
+      - source: rs_init
+        target: /week5/init_replica_set.js
+  shard1-node2:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", shard1, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--shardsvr"]
+    volumes:
+      - shard1-node2:/data/db
+  shard1-node3:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", shard1, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--shardsvr"]
+    volumes:
+      - shard1-node3:/data/db
+  shard2-node1:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", shard2, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--shardsvr"]
+    volumes:
+      - shard2-node1:/data/db
+    environment:
+      WEEK5_RS_NAME: shard2
+      WEEK5_RS_MEMBERS: shard2-node1,shard2-node2,shard2-node3
+      WEEK5_RS_CONFIG: "no"
+    configs:
+      - source: rs_init
+        target: /week5/init_replica_set.js
+  shard2-node2:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", shard2, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--shardsvr"]
+    volumes:
+      - shard2-node2:/data/db
+  shard2-node3:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", shard2, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256", "--shardsvr"]
+    volumes:
+      - shard2-node3:/data/db
+  mongos:
+    image: mongo:8.0.16
+    mem_limit: 384m
+    command: [mongos, "--bind_ip_all", "--port", "27017", "--configdb", "cfg/config1:27017"]
+    tmpfs:
+      - /data/db
+      - /data/configdb
+    configs:
+      - source: shard_init
+        target: /week5/init_sharding.js
+  pipeline:
+    profiles: [tools]
+    image: yelp-week5-pipeline:local
+    build: .
+    environment:
+      WEEK5_MODE: sharding
+      MONGO_URI: mongodb://mongos:27017/
+      MONGO_DATABASE: yelp_tucson
+      MONGO_DB: yelp_tucson
+    volumes:
+      - ./results/week5:/app/results/week5
+
+networks:
+  default:
+    internal: true
+
+configs:
+  rs_init:
+    file: ./scripts/week5/init_replica_set.js
+  shard_init:
+    file: ./scripts/week5/init_sharding.js
+
+volumes:
+  config1: {}
+  shard1-node1: {}
+  shard1-node2: {}
+  shard1-node3: {}
+  shard2-node1: {}
+  shard2-node2: {}
+  shard2-node3: {}

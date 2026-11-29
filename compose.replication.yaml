@@ -1,0 +1,60 @@
+name: yelp-week5-replication
+
+x-mongod: &mongod
+  image: mongo:8.0.16
+  mem_limit: 768m
+  tmpfs:
+    - /data/configdb
+  healthcheck:
+    test: ["CMD", "mongosh", "--host", "127.0.0.1", "--port", "27017", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok === 1 ? 0 : 1)"]
+    interval: 3s
+    timeout: 5s
+    retries: 45
+
+services:
+  mongo1:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", rs0, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256"]
+    volumes:
+      - mongo1:/data/db
+    environment:
+      WEEK5_RS_NAME: rs0
+      WEEK5_RS_MEMBERS: mongo1,mongo2,mongo3
+      WEEK5_RS_CONFIG: "no"
+    configs:
+      - source: rs_init
+        target: /week5/init_replica_set.js
+  mongo2:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", rs0, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256"]
+    volumes:
+      - mongo2:/data/db
+  mongo3:
+    <<: *mongod
+    command: [mongod, "--bind_ip_all", "--port", "27017", "--replSet", rs0, "--wiredTigerCacheSizeGB", "0.25", "--oplogSize", "256"]
+    volumes:
+      - mongo3:/data/db
+  pipeline:
+    profiles: [tools]
+    image: yelp-week5-pipeline:local
+    build: .
+    environment:
+      WEEK5_MODE: replication
+      MONGO_URI: mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0
+      MONGO_DATABASE: yelp_tucson
+      MONGO_DB: yelp_tucson
+    volumes:
+      - ./results/week5:/app/results/week5
+
+networks:
+  default:
+    internal: true
+
+configs:
+  rs_init:
+    file: ./scripts/week5/init_replica_set.js
+
+volumes:
+  mongo1: {}
+  mongo2: {}
+  mongo3: {}
