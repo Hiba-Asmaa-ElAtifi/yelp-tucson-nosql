@@ -1,6 +1,16 @@
 # Yelp Tucson NoSQL
 
-Projet académique de base de données documentaire avec **MongoDB 8.0.16, Python 3.12 et Docker Compose**. Nous utilisons le Yelp Open Dataset pour rechercher des commerces de Tucson (Arizona), consulter leurs avis et analyser leur activité. Les événements retenus vont du **1er janvier 2012 au 31 décembre 2021**.
+Dans le cadre du cours de Bases de données NoSQL (4e année, UIR, 2026–2027), nous avons réalisé le projet 13 : *Local Business Directory and Review Platform*.
+
+L'objectif de ce projet était de concevoir la base de données d'une plateforme inspirée de Yelp, qui permet de rechercher des commerces locaux, de consulter leurs informations et leurs avis, d'en publier de nouveaux et d'analyser l'activité des utilisateurs.
+
+Pour cela, nous avons utilisé MongoDB, une base de données documentaire. Ce choix s'explique par la nature des données : tous les commerces ne possèdent pas les mêmes caractéristiques, et le modèle documentaire permet à chacun d'avoir sa propre structure, sans colonnes vides.
+
+Nous avons travaillé à partir du Yelp Open Dataset, en nous concentrant sur la ville de Tucson, en Arizona, entre 2012 et 2021. Après sélection et nettoyage, notre base contient 559 457 documents répartis dans cinq collections.
+
+Le projet a été développé avec MongoDB 8.0.16, Python 3.12, PyMongo et Docker Compose. L'ensemble du traitement est automatisé, ce qui permet de reconstruire la base à partir des scripts de ce dépôt.
+
+Projet réalisé par Alami Salma, El Atifi Hiba Asmaa, Belghali Fatima Zahra et Safaa Amaqdouf.
 
 ## Parcours du projet
 
