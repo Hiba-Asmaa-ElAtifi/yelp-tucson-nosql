@@ -1,6 +1,6 @@
 # Yelp Tucson NoSQL
 
-Dans le cadre du cours de Bases de données NoSQL (4e année, UIR, 2026–2027), nous avons réalisé le projet 13 : *Local Business Directory and Review Platform*.
+Dans le cadre du cours de Bases de données NoSQL (4e année, UIR, 2026–2027), nous avons réalisé le projet : *Local Business Directory and Review Platform*.
 
 L'objectif de ce projet était de concevoir la base de données d'une plateforme inspirée de Yelp, qui permet de rechercher des commerces locaux, de consulter leurs informations et leurs avis, d'en publier de nouveaux et d'analyser l'activité des utilisateurs.
 
